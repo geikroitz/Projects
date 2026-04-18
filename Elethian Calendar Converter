@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Elethian Chronometer</title>
+    <!-- PWA Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#3730a3">
+    
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-top: -8px;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo } = React;
+
+        const ELETHIAN_MONTHS = [
+            { name: 'Primebloom', element: 'Wood', season: 'Vernal', color: 'emerald', desc: 'Time of bloom, mild to high temperatures, rainy' },
+            { name: 'Galeloft', element: 'Wind', season: 'Vernal', color: 'cyan', desc: 'Windy and breezy, pollen storms' },
+            { name: 'Pyreswell', element: 'Fire', season: 'Aestival', color: 'orange', desc: 'High temperatures, sunny skies' },
+            { name: 'Brontide', element: 'Thunder', season: 'Aestival', color: 'yellow', desc: 'Dry storms, hot winds' },
+            { name: 'Hengesview', element: 'Earth', season: 'Serotinal', color: 'amber', desc: 'Lowest tides yearlong, no winds' },
+            { name: 'Sablestrom', element: 'Sand', season: 'Serotinal', color: 'yellow', desc: 'Dust storms, low visibility' },
+            { name: 'Gildflow', element: 'Metal', season: 'Autumnal', color: 'slate', desc: 'Land infused with nutrients' },
+            { name: 'Jadeswane', element: 'Crystal', season: 'Autumnal', color: 'teal', desc: 'Time for harvest, leaves fall' },
+            { name: 'Heavensweep', element: 'Water', season: 'Brumal', color: 'blue', desc: 'Cold rain, highest tides yearlong' },
+            { name: 'Rimefall', element: 'Ice', season: 'Brumal', color: 'sky', desc: 'Heavy snow, coldest temperatures' },
+        ];
+
+        const GREGORIAN_MONTHS = [
+            { name: 'January', days: 31 }, { name: 'February', days: 28 },
+            { name: 'March', days: 31 }, { name: 'April', days: 30 },
+            { name: 'May', days: 31 }, { name: 'June', days: 30 },
+            { name: 'July', days: 31 }, { name: 'August', days: 31 },
+            { name: 'September', days: 30 }, { name: 'October', days: 31 },
+            { name: 'November', days: 30 }, { name: 'December', days: 31 },
+        ];
+
+        function App() {
+            const [elethianMonthIdx, setElethianMonthIdx] = useState(0);
+            const [elethianDay, setElethianDay] = useState(1);
+
+            const conversionResult = useMemo(() => {
+                const totalElethianDays = (elethianMonthIdx * 35) + (elethianDay - 1);
+                const ratio = 365 / 350;
+                const totalGregorianDays = Math.floor(totalElethianDays * ratio);
+
+                let dayCounter = totalGregorianDays;
+                let gregMonth = "";
+                let gregDay = 0;
+
+                for (let i = 0; i < GREGORIAN_MONTHS.length; i++) {
+                    if (dayCounter < GREGORIAN_MONTHS[i].days) {
+                        gregMonth = GREGORIAN_MONTHS[i].name;
+                        gregDay = dayCounter + 1;
+                        break;
+                    }
+                    dayCounter -= GREGORIAN_MONTHS[i].days;
+                }
+                return { month: gregMonth, day: gregDay };
+            }, [elethianMonthIdx, elethianDay]);
+
+            const current = ELETHIAN_MONTHS[elethianMonthIdx];
+
+            return (
+                <div className="max-w-md mx-auto min-h-screen flex flex-col bg-white shadow-2xl">
+                    <header className="bg-indigo-900 pt-12 pb-6 px-6 text-white text-center shadow-lg">
+                        <h1 className="text-2xl font-extrabold tracking-tight">Elethian Converter</h1>
+                        <p className="text-indigo-300 text-xs font-bold uppercase tracking-widest mt-1">350-Day Calendar System</p>
+                    </header>
+
+                    <main className="flex-1 p-6 space-y-6 overflow-y-auto no-scrollbar">
+                        {/* Selector Section */}
+                        <div className="space-y-4">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">The Moon</label>
+                                <select 
+                                    className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-lg font-bold text-slate-800 focus:outline-none focus:border-indigo-500"
+                                    value={elethianMonthIdx}
+                                    onChange={(e) => setElethianMonthIdx(parseInt(e.target.value))}
+                                >
+                                    {ELETHIAN_MONTHS.map((m, i) => (
+                                        <option key={i} value={i}>{m.name}</option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">The Day (1-35)</label>
+                                <div className="flex gap-3 items-center">
+                                    <button 
+                                        className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-2xl font-bold active:scale-90 transition-transform"
+                                        onClick={() => setElethianDay(d => Math.max(1, d - 1))}
+                                    >-</button>
+                                    <div className="flex-1 h-16 bg-indigo-50 border-2 border-indigo-100 rounded-2xl flex items-center justify-center text-3xl font-black text-indigo-700">
+                                        {elethianDay}
+                                    </div>
+                                    <button 
+                                        className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center text-2xl font-bold active:scale-90 transition-transform"
+                                        onClick={() => setElethianDay(d => Math.min(35, d + 1))}
+                                    >+</button>
+                                </div>
+                                <input 
+                                    type="range" min="1" max="35" value={elethianDay}
+                                    onChange={(e) => setElethianDay(parseInt(e.target.value))}
+                                    className="w-full h-2 bg-slate-200 rounded-lg appearance-none mt-4 cursor-pointer"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Season Card */}
+                        <div className={`p-6 rounded-[2rem] border-2 transition-all duration-500 ${
+                            current.season === 'Vernal' ? 'bg-emerald-50 border-emerald-100 text-emerald-900' :
+                            current.season === 'Aestival' ? 'bg-orange-50 border-orange-100 text-orange-900' :
+                            current.season === 'Serotinal' ? 'bg-amber-50 border-amber-100 text-amber-900' :
+                            current.season === 'Autumnal' ? 'bg-slate-50 border-slate-200 text-slate-900' :
+                            'bg-blue-50 border-blue-100 text-blue-900'
+                        }`}>
+                            <div className="flex justify-between items-center mb-2">
+                                <span className="text-[10px] font-bold uppercase tracking-widest opacity-60">{current.season} Season</span>
+                                <span className="px-3 py-1 bg-white/50 rounded-full text-[10px] font-black uppercase">Moon of {current.element}</span>
+                            </div>
+                            <h2 className="text-2xl font-black">{current.name}</h2>
+                            <p className="mt-2 text-sm italic opacity-80 leading-relaxed">"{current.desc}"</p>
+                        </div>
+
+                        {/* Result Area */}
+                        <div className="bg-indigo-900 p-10 rounded-[2.5rem] shadow-2xl text-center relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-800 rounded-full -mr-16 -mt-16 opacity-50"></div>
+                            <div className="relative z-10">
+                                <span className="text-indigo-300 text-[10px] font-black uppercase tracking-[0.3em]">Gregorian Calendar</span>
+                                <div className="text-4xl font-black text-white mt-2">
+                                    {conversionResult.month} {conversionResult.day}
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+
+                    <footer className="p-6 text-center text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 border-t border-slate-100">
+                        Elethian Worldbuilding Tool v1.0
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
